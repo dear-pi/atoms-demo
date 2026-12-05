@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowUp, History, Sparkles } from 'lucide-react'
+import type { SavedProject } from '@/lib/store'
 
 const DEMOS = [
   { label: '霓虹贪吃蛇', prompt: '做一个霓虹风格的贪吃蛇，方向键控制，吃到食物加速' },
@@ -9,7 +10,23 @@ const DEMOS = [
   { label: '打砖块', prompt: '做一个打砖块，挡板跟随鼠标或手指移动' },
 ]
 
-export default function Landing({ onStart }: { onStart: (prompt: string) => void }) {
+function timeAgo(ts: number): string {
+  const d = Date.now() - ts
+  if (d < 60_000) return '刚刚'
+  if (d < 3_600_000) return `${Math.floor(d / 60_000)} 分钟前`
+  if (d < 86_400_000) return `${Math.floor(d / 3_600_000)} 小时前`
+  return `${Math.floor(d / 86_400_000)} 天前`
+}
+
+export default function Landing({
+  onStart,
+  projects = [],
+  onOpen,
+}: {
+  onStart: (prompt: string) => void
+  projects?: SavedProject[]
+  onOpen?: (p: SavedProject) => void
+}) {
   const [value, setValue] = useState('')
 
   const submit = () => {
@@ -39,6 +56,25 @@ export default function Landing({ onStart }: { onStart: (prompt: string) => void
           <br />
           你只负责说想要什么。
         </p>
+
+        {projects.length > 0 && onOpen && (
+          <div className="recent">
+            <span className="recent-label">
+              <History size={11} style={{ verticalAlign: -1, marginRight: 4 }} />
+              最近项目
+            </span>
+            <div className="recent-list">
+              {projects.slice(0, 3).map((p) => (
+                <button key={p.id} className="recent-item" onClick={() => onOpen(p)} type="button">
+                  <span className="recent-title">{p.title}</span>
+                  <span className="recent-meta">
+                    {p.versions.length} 个版本 · {timeAgo(p.updatedAt)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="prompt-card">
           <textarea

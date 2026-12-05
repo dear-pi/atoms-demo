@@ -140,6 +140,77 @@ input {
   line-height: 1.7;
 }
 
+.recent {
+  width: min(700px, 100%);
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recent-label {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+}
+
+.recent-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.recent-item {
+  flex: 1 1 200px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.recent-item:hover {
+  border-color: var(--line-2);
+  background: var(--panel-2);
+}
+
+.recent-title {
+  font-size: 12.5px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-meta {
+  font-size: 10.5px;
+  color: var(--dim);
+}
+
+.saved-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--ok);
+  opacity: 0.75;
+}
+
+.saved-tag::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
 .prompt-card {
   width: min(700px, 100%);
   margin-top: 38px;

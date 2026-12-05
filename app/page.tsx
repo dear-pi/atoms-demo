@@ -5,6 +5,7 @@ import Landing from '@/components/Landing'
 import Workspace from '@/components/Workspace'
 import type { AgentId } from '@/lib/agents'
 import type { Item, Version } from '@/lib/types'
+import { loadProjects, newProjectId, upsertProject, type SavedProject } from '@/lib/store'
 
 type StreamEvent =
   | { t: 'agent'; id: AgentId; status: 'start' | 'done'; text?: string }
@@ -24,6 +25,10 @@ export default function Page() {
   const [busy, setBusy] = useState(false)
   const [activeAgent, setActiveAgent] = useState<AgentId | null>(null)
   const [ask, setAsk] = useState<string | null>(null)
+
+  const [projects, setProjects] = useState<SavedProject[]>([])
+  const [projectId, setProjectId] = useState<string | null>(null)
+  const [savedAt, setSavedAt] = useState<number | null>(null)
 
   const idc = useRef(0)
   const askRef = useRef<string | null>(null)
@@ -215,10 +220,46 @@ export default function Page() {
     booted.current = true
     const qs = new URLSearchParams(window.location.search)
     offlineRef.current = qs.get('offline') === '1'
+    setProjects(loadProjects())
     const p = qs.get('p')
     if (p) void run(p)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // 自动保存：产物一出现就落盘，刷新/关页面后能恢复
+  useEffect(() => {
+    if (!basePrompt || versions.length === 0) return
+    const id = projectId ?? newProjectId()
+    if (!projectId) setProjectId(id)
+
+    const timer = setTimeout(() => {
+      upsertProject({
+        id,
+        title: basePrompt.slice(0, 40),
+        prompt: basePrompt,
+        versions,
+        items,
+        activeVersionId,
+        updatedAt: Date.now(),
+      })
+      setSavedAt(Date.now())
+      setProjects(loadProjects())
+    }, 600)
+
+    return () => clearTimeout(timer)
+  }, [versions, items, activeVersionId, basePrompt, projectId])
+
+  const openProject = (p: SavedProject) => {
+    setProjectId(p.id)
+    setBasePrompt(p.prompt)
+    setVersions(p.versions)
+    setItems(p.items)
+    setActiveVersionId(p.activeVersionId ?? p.versions[p.versions.length - 1]?.id ?? null)
+    setAsk(null)
+    askRef.current = null
+    repaired.current.clear()
+    setView('ws')
+  }
 
   /** 预览区捕获到运行时错误 → 自动触发一次修复 */
   const onRuntimeError = useCallback(
@@ -266,12 +307,14 @@ export default function Page() {
     setVersions([])
     setActiveVersionId(null)
     setAsk(null)
+    setProjectId(null)
+    setSavedAt(null)
     askRef.current = null
     repaired.current.clear()
   }
 
   if (view === 'landing') {
-    return <Landing onStart={run} />
+    return <Landing onStart={run} projects={projects} onOpen={openProject} />
   }
 
   return (
@@ -287,6 +330,7 @@ export default function Page() {
       onSelectVersion={setActiveVersionId}
       onNew={reset}
       onRuntimeError={onRuntimeError}
+      savedAt={savedAt}
     />
   )
 }

@@ -34,7 +34,8 @@ pnpm dev          # http://localhost:3000
 3. **Bob（架构师）**：四条要点，玩法循环 / 操作 / 胜负条件 / 技术选型。
 4. **Alex（工程师）**：输出单文件 HTML，右侧 iframe 立刻渲染，可以直接玩。
 5. **迭代**：继续说"把速度调快一倍"，8 秒后出新版本，可回滚。
-6. **自修复**：iframe 里的运行时错误通过 `postMessage` 回传，自动触发一次修复（有 key 时）。
+6. **持久化**：产物和版本历史自动存到本地，刷新后落地页出现「最近项目」，点开即恢复。
+7. **自修复**：iframe 里的运行时错误通过 `postMessage` 回传，自动触发一次修复（有 key 时）。
 
 ---
 
@@ -66,6 +67,7 @@ lib/
   agents.ts              三个 agent 的 prompt + HTML 抽取
   llm.ts                 DeepSeek 流式调用（生成器）
   games.ts               两个手写游戏（离线兜底 + few-shot 参考）
+  store.ts               本地持久化（项目 / 版本 / 最近项目）
   types.ts
 ```
 

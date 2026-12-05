@@ -40,6 +40,7 @@ export default function Workspace({
   onSelectVersion,
   onNew,
   onRuntimeError,
+  savedAt,
 }: {
   title: string
   items: Item[]
@@ -52,6 +53,7 @@ export default function Workspace({
   onSelectVersion: (id: string) => void
   onNew: () => void
   onRuntimeError: (msg: string) => void
+  savedAt: number | null
 }) {
   const [tab, setTab] = useState<'preview' | 'code'>('preview')
   const [device, setDevice] = useState<'desktop' | 'mobile'>('mobile')
@@ -97,6 +99,7 @@ export default function Workspace({
           <span className="project-name">{title}</span>
         </div>
         <div className="head-right">
+          {savedAt && <span className="saved-tag">已保存到本地</span>}
           <div className="versions">
             {versions.map((v) => (
               <button
